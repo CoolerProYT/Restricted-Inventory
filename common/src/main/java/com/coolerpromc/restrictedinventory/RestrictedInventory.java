@@ -23,7 +23,7 @@ public class RestrictedInventory {
         refreshTargetedRestrictions(player);
         if (player instanceof ServerPlayer serverPlayer) {
             try {
-                Services.NETWORK.sendToPlayer(serverPlayer, new ClientBoundCommonConfigSyncPacket(CommonConfig.useClientRestriction(), CommonConfig.getGroups()));
+                Services.NETWORK.sendToPlayer(serverPlayer, new ClientBoundCommonConfigSyncPacket(CommonConfig.useClientRestriction(), CommonConfig.getGroups(), CommonConfig.getBannedItems()));
             } catch (Exception ignored) {}
         }
     }

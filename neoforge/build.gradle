@@ -56,8 +56,17 @@ neoForge {
     }
 }
 
+// ModDevGradle has no built-in localRuntime, so declare one. Runtime-only in dev, never published.
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
     jarJar implementation("com.coolerpromc.coolerconfig:coolerconfig-neoforge-${minecraft_version}:${cooler_config_version}")
+
+    // Dev-only: MCTest drives runClient/runServer for automated testing. Never in the jar or POM.
+    localRuntime("com.coolerpromc.mctest:mctest-neoforge-26.3:26.3.0.3") { transitive = false }
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }

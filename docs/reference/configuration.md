@@ -12,12 +12,15 @@ Path: `config/restrictedinventory-common.json`
 | `useTeamAndTagRestrictions` | boolean | `false` | Read `teamRestrictions` and `tagRestrictions` and let them target individual players |
 | `restrictedSlots` | object | `{}` | Map a slot index to an item, tag, or variant-aware entry |
 | `groups` | object | `{}` | Named sets of entries a slot can be restricted to as a whole |
+| `bannedItems` | object | `{}` | Items that may only sit in certain slots, the other way around from `restrictedSlots` |
 | `teamRestrictions` | object | `{}` | Rules per vanilla scoreboard team name |
 | `tagRestrictions` | object | `{}` | Rules per vanilla entity tag |
 
 When shared rules change, the server synchronizes them to players. Changing the scope also refreshes command permissions.
 
 `groups` is defined here only, and is synchronized to every connecting client so that a group id means the same thing on both sides. See [groups and displays](/reference/groups).
+
+`bannedItems` is also server-side only and synchronized the same way. It says where an item is allowed to sit rather than what a slot accepts, which is how to write a rule like "weapons only in the first three hotbar slots" without reserving those slots. See [banned items](/reference/banned-items).
 
 `teamRestrictions` and `tagRestrictions` are read only while `useTeamAndTagRestrictions` is `true`. A player matched by one of those rules uses it instead of `restrictedSlots`; everyone else keeps using `restrictedSlots`. See [teams and tags](/reference/teams-and-tags).
 

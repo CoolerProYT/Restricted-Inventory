@@ -29,6 +29,9 @@ features:
   - icon: '🗂️'
     title: Groups and displays
     details: Accept any of several variant-specific entries at once, and choose the icon a slot draws.
+  - icon: '🚫'
+    title: Banned items
+    details: Keep an item out of most of the inventory instead of reserving slots for it, leaving those slots open to everything else.
   - icon: '👥'
     title: Teams and tags
     details: Give different players different rules through vanilla scoreboard teams and entity tags.

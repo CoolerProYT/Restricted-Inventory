@@ -37,6 +37,7 @@ export default defineConfig({
           { text: 'Configuration', link: '/reference/configuration' },
           { text: 'Variant filters', link: '/reference/component-filters' },
           { text: 'Groups & displays', link: '/reference/groups' },
+          { text: 'Banned items', link: '/reference/banned-items' },
           { text: 'Teams & tags', link: '/reference/teams-and-tags' },
           { text: 'Commands & permissions', link: '/reference/commands' },
           { text: 'Compatibility', link: '/reference/compatibility' },
