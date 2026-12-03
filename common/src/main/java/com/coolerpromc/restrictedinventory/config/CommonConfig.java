@@ -2,6 +2,8 @@ package com.coolerpromc.restrictedinventory.config;
 
 import com.coolerpromc.coolerconfig.config.*;
 import com.coolerpromc.restrictedinventory.Constants;
+import com.coolerpromc.restrictedinventory.config.util.ItemBan;
+import com.coolerpromc.restrictedinventory.config.util.ItemBans;
 import com.coolerpromc.restrictedinventory.config.util.Restriction;
 import com.coolerpromc.restrictedinventory.config.util.RestrictionGroup;
 import com.coolerpromc.restrictedinventory.config.util.RestrictionGroups;
@@ -26,6 +28,7 @@ public class CommonConfig {
     public static final ConfigValue<Boolean> USE_TEAM_AND_TAG_RESTRICTIONS;
     public static final ConfigValue<Map<String, Restriction>> RESTRICTED_SLOTS;
     public static final ConfigValue<Map<String, RestrictionGroup>> GROUPS;
+    public static final ConfigValue<Map<String, ItemBan>> BANNED_ITEMS;
     public static final ConfigValue<Map<String, RestrictionProfile>> TEAM_RESTRICTIONS;
     public static final ConfigValue<Map<String, RestrictionProfile>> TAG_RESTRICTIONS;
     public static ClientCache clientCache = ClientCache.EMPTY;
@@ -39,6 +42,7 @@ public class CommonConfig {
         USE_TEAM_AND_TAG_RESTRICTIONS = builder.defineBoolean("useTeamAndTagRestrictions", false, "Let 'teamRestrictions' and 'tagRestrictions' target players by their vanilla scoreboard team and vanilla entity tags. A player matched by one of those rules uses that set instead of 'restrictedSlots'; everyone else keeps using 'restrictedSlots'");
         RESTRICTED_SLOTS = builder.defineCodec("restrictedSlots", Restriction.CONFIG_CODEC, Map.of(), "");
         GROUPS = builder.defineCodec("groups", RestrictionGroup.CONFIG_CODEC, Map.of(), "Named sets of entries a slot can be restricted to with {\"group\": \"restrictedinventory:<name>\"}");
+        BANNED_ITEMS = builder.defineCodec("bannedItems", ItemBan.CONFIG_CODEC, Map.of(), "The other way around from 'restrictedSlots': items that may only sit in certain slots, as {\"<name>\": {\"entries\": [...], \"allowedSlots\": \"0-2\"}}. Use 'bannedSlots' instead to name the slots they are kept out of. Slots a ban covers still accept every other item");
         TEAM_RESTRICTIONS = builder.defineCodec("teamRestrictions", RestrictionProfile.CONFIG_CODEC, Map.of(), "Restrictions per vanilla scoreboard team name, as {\"<team>\": {\"restrictedSlots\": {...}}}. Only read when 'useTeamAndTagRestrictions' is true; the team does not have to exist yet");
         TAG_RESTRICTIONS = builder.defineCodec("tagRestrictions", RestrictionProfile.CONFIG_CODEC, Map.of(), "Restrictions per vanilla entity tag, as {\"<tag>\": {\"restrictedSlots\": {...}}}. Only read when 'useTeamAndTagRestrictions' is true; tags a player has that are not named here are ignored");
 
@@ -46,10 +50,10 @@ public class CommonConfig {
     }
 
     public static void init(){
-        refreshGroups();
+        refreshConfig();
 
         CONFIG.addReloadListener(() -> {
-            refreshGroups();
+            refreshConfig();
 
             if (!USE_CLIENT_RESTRICTION.get()){
                 Services.PLATFORM.syncRestrictedSlots(getRestrictedSlots());
@@ -60,15 +64,17 @@ public class CommonConfig {
                 } catch (Exception ignored){}
             }
             try{
-                Services.NETWORK.sendToAllPlayer(new ClientBoundCommonConfigSyncPacket(USE_CLIENT_RESTRICTION.get(), getGroups()));
+                Services.NETWORK.sendToAllPlayer(new ClientBoundCommonConfigSyncPacket(USE_CLIENT_RESTRICTION.get(), getGroups(), getBannedItems()));
                 Services.PLATFORM.updatePlayersPermission();
             }catch (Exception e){}
         });
     }
 
-    private static void refreshGroups() {
+    private static void refreshConfig() {
         RestrictionGroups.setLocal(getGroups());
+        ItemBans.setLocal(getBannedItems());
         RestrictionGroups.validate(getRestrictedSlots().values());
+        ItemBans.validate(getBannedItems());
         TEAM_RESTRICTIONS.get().values().forEach(profile -> RestrictionGroups.validate(profile.restrictedSlots().values()));
         TAG_RESTRICTIONS.get().values().forEach(profile -> RestrictionGroups.validate(profile.restrictedSlots().values()));
     }
@@ -125,6 +131,10 @@ public class CommonConfig {
 
     public static Map<Identifier, RestrictionGroup> getGroups() {
         return RestrictionGroups.resolve(GROUPS.get());
+    }
+
+    public static Map<String, ItemBan> getBannedItems() {
+        return BANNED_ITEMS.get();
     }
 
     public static boolean useClientRestriction(){
