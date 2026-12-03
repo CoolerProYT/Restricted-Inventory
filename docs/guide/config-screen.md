@@ -35,6 +35,10 @@ Select **Save** to write and activate the rules. **Cancel** closes the editor wi
 The picker offers items and tags only. A slot already restricted to a [group](/reference/groups) keeps that rule through an editor session — it previews and saves normally, it just has no single NBT filter to middle-click. Applying an item or tag to that slot replaces the group rule, as it would any other.
 :::
 
+::: warning Bans are config-file only
+The editor writes `restrictedSlots`. [Banned items](/reference/banned-items) are a separate key with a different shape — an item and the slots it may sit in, rather than a slot and its rule — so the slot grid neither shows nor edits them, and saving in the editor leaves `bannedItems` untouched.
+:::
+
 ## Reading the preview
 
 A filled slot in the editor cycles through valid items when its rule targets a tag. In a normal inventory, a restricted slot displays a gray ghost item so players can recognize the expected content without opening the editor.

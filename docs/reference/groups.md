@@ -178,6 +178,23 @@ Groups are defined in the common config only, and the server sends them to each 
 
 A rule pointing at a group that does not exist accepts nothing and is reported in the log, so a typo locks the slot rather than silently opening it.
 
+## Groups in a ban
+
+A [ban](/reference/banned-items) entry accepts `{"group": "..."}` as well, so a group written for slot rules can be banned from part of the inventory without repeating its members:
+
+```json
+{
+  "bannedItems": {
+    "guns-on-hotbar-only": {
+      "entries": [{ "group": "restrictedinventory:guns" }],
+      "allowedSlots": "0-8"
+    }
+  }
+}
+```
+
+A ban pointing at a group that does not exist covers nothing, and says so in the log.
+
 ## In the config screen
 
 The picker offers items and tags only; groups are written in the config file. A slot already restricted to a group still previews and saves normally through an editor session — it just has no single variant filter to middle-click. Applying an item or tag to that slot replaces the group rule, as it would any other.

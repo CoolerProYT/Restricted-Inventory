@@ -12,7 +12,7 @@ Choose the RestrictedInventory release built for your exact Minecraft version an
 | **1.21.1** | 21.1.11 | 21+ | Fabric, NeoForge | 21.1.1+ |
 | **26.1.2** | 26.1.2.8 | 25+ | Fabric, NeoForge | 26.1.2.29+ |
 | **26.2** | 26.2.0.8 | 25+ | Fabric, NeoForge | 26.1.2.29+ |
-| **26.3** | 26.3.0.0 | 25+ | Fabric, NeoForge | 26.3.0.0+ |
+| **26.3** | 26.3.0.2 | 25+ | Fabric, NeoForge | 26.3.0.0+ |
 
 Fabric builds also require Fabric API. The minimum Fabric Loader versions are 0.16.10 for 1.20.1, 0.18.4 for 1.21.1, 0.18.6 for 26.1.2, 0.19.0 for 26.2, and 0.19.5 for 26.3. The Forge 1.20.1 build requires Forge 47.4.0 or newer; NeoForge minimums are 21.1.80, 26.1.2.75, 26.2.0.1-beta, and 26.3.0.1-beta for their matching branches.
 
@@ -55,5 +55,7 @@ The server's `useClientRestriction` value controls ownership:
 - `true`: every player manages their own ruleset and can open the editor.
 
 To hand different rules to different players without giving each of them an editor, turn on `useTeamAndTagRestrictions` and target them by their scoreboard team or entity tags. See [teams and tags](/reference/teams-and-tags).
+
+To keep an item out of most of the inventory rather than reserve slots for it — "weapons only in the first three hotbar slots" — see [banned items](/reference/banned-items).
 
 Continue with the [config screen](/guide/config-screen) or go directly to the [configuration reference](/reference/configuration).

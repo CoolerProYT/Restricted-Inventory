@@ -29,6 +29,10 @@ Older builds ignore the `useTeamAndTagRestrictions`, `teamRestrictions`, and `ta
 | `false` (default) | No team or tag is looked up. Every player uses the rules described in [configuration](/reference/configuration), exactly as before |
 | `true` | A player matched by a configured team or tag rule uses **that** ruleset instead of `restrictedSlots`. A player matched by nothing falls back to `restrictedSlots` |
 
+::: info Bans are not part of a profile
+[Banned items](/reference/banned-items) are global. A player matched by a team or tag rule still gets the server's `bannedItems`, because a ban is checked on top of whichever ruleset was selected rather than being part of it.
+:::
+
 An existing config that has never seen this key loads normally and the key defaults to `false`, so upgrading changes nothing until you edit the file.
 
 ## Team restrictions
