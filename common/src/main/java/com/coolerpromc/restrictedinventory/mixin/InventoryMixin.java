@@ -1,6 +1,7 @@
 package com.coolerpromc.restrictedinventory.mixin;
 
 import com.coolerpromc.restrictedinventory.config.CommonConfig;
+import com.coolerpromc.restrictedinventory.config.util.ItemBans;
 import com.coolerpromc.restrictedinventory.config.util.Restriction;
 import com.coolerpromc.restrictedinventory.mixin.accessor.InventoryAccessor;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -65,7 +66,8 @@ public abstract class InventoryMixin {
 
         for (int i = 0; i < 36; i++) {
             if (restricted.containsKey(i)) continue;
-            if (inv.getItem(i).isEmpty()) return i;
+            if (!inv.getItem(i).isEmpty()) continue;
+            if (restrictedInventory$isSlotAllowed(i, incoming, restricted, registries)) return i;
         }
 
         return -1;
@@ -73,6 +75,7 @@ public abstract class InventoryMixin {
 
     @Unique
     private boolean restrictedInventory$isSlotAllowed(int slot, ItemStack incoming, Map<Integer, Restriction> restricted, RegistryAccess registries) {
+        if (ItemBans.blocks(slot, incoming, registries)) return false;
         if (!restricted.containsKey(slot)) return true;
 
         return restricted.get(slot).matches(incoming, registries);
