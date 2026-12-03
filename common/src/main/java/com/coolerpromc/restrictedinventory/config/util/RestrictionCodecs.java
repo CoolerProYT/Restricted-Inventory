@@ -12,7 +12,13 @@ import com.mojang.serialization.RecordBuilder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public final class RestrictionCodecs {
@@ -25,6 +31,16 @@ public final class RestrictionCodecs {
     public static final Codec<String> SLOT_INDEX = Codec.STRING.validate(RestrictionCodecs::validateSlotIndex);
 
     public static final MapCodec<Optional<CompoundTag>> COMPONENTS_FIELD = CompoundTag.CODEC.optionalFieldOf("components");
+
+    private static final Codec<Set<Integer>> SLOT_SPEC = Codec.either(Codec.INT, Codec.STRING).comapFlatMap(
+        value -> value.map(RestrictionCodecs::slotIndex, RestrictionCodecs::slotRange),
+        slots -> Either.right(describeSlots(slots))
+    );
+
+    public static final Codec<Set<Integer>> SLOT_SET = Codec.either(SLOT_SPEC, SLOT_SPEC.listOf()).comapFlatMap(
+        value -> value.map(DataResult::success, RestrictionCodecs::mergeSlots),
+        slots -> Either.right(compactSlots(slots))
+    );
 
     private RestrictionCodecs() {
     }
@@ -112,5 +128,57 @@ public final class RestrictionCodecs {
 
         int index = Integer.parseInt(value);
         return index >= 0 && index <= 35 ? DataResult.success(value) : DataResult.error(() -> "Index must between 0 and 35");
+    }
+
+    private static DataResult<Set<Integer>> slotIndex(int index) {
+        return index >= 0 && index <= 35 ? DataResult.success(Set.of(index)) : DataResult.error(() -> "Slot index must be between 0 and 35: " + index);
+    }
+
+    private static DataResult<Set<Integer>> slotRange(String value) {
+        int dash = value.indexOf('-', 1);
+        if (dash < 0) {
+            return value.trim().matches("\\d{1,9}") ? slotIndex(Integer.parseInt(value.trim())) : DataResult.error(() -> "Not a slot index or range: " + value);
+        }
+
+        String from = value.substring(0, dash).trim();
+        String to = value.substring(dash + 1).trim();
+        if (!from.matches("\\d{1,9}") || !to.matches("\\d{1,9}")) return DataResult.error(() -> "Not a slot index or range: " + value);
+
+        int first = Integer.parseInt(from);
+        int last = Integer.parseInt(to);
+        if (first > 35 || last > 35) return DataResult.error(() -> "Slot index must be between 0 and 35: " + value);
+        if (first > last) return DataResult.error(() -> "A slot range must count upwards: " + value);
+
+        Set<Integer> slots = IntStream.rangeClosed(first, last).boxed().collect(Collectors.toCollection(TreeSet::new));
+        return DataResult.success(slots);
+    }
+
+    private static DataResult<Set<Integer>> mergeSlots(List<Set<Integer>> specs) {
+        Set<Integer> slots = new TreeSet<>();
+        specs.forEach(slots::addAll);
+
+        return slots.isEmpty() ? DataResult.error(() -> "A slot list must name at least one slot") : DataResult.success(slots);
+    }
+
+    /** Writes a slot set back out as the runs it reads best, so 0, 1, 2 and 9 become "0-2" and "9". */
+    private static List<Set<Integer>> compactSlots(Set<Integer> slots) {
+        List<Set<Integer>> runs = new ArrayList<>();
+        TreeSet<Integer> run = new TreeSet<>();
+
+        for (int slot : new TreeSet<>(slots)) {
+            if (!run.isEmpty() && slot != run.last() + 1) {
+                runs.add(run);
+                run = new TreeSet<>();
+            }
+            run.add(slot);
+        }
+        if (!run.isEmpty()) runs.add(run);
+
+        return runs;
+    }
+
+    private static String describeSlots(Set<Integer> slots) {
+        TreeSet<Integer> sorted = new TreeSet<>(slots);
+        return sorted.size() == 1 ? sorted.first().toString() : sorted.first() + "-" + sorted.last();
     }
 }
