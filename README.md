@@ -9,6 +9,7 @@ A Minecraft mod that lets you lock specific player inventory slots to only accep
 - Visual overlay on restricted slots showing what item is required (cycles through tag members for tag-based restrictions)
 - Pin the slot icon to one exact item variant with `display`, without changing what the slot accepts
 - Group several entries — including component-specific ones — under one name and restrict a slot to the whole group
+- Ban items from slots instead of reserving slots for items, so a rule like "weapons only in the first three hotbar slots" leaves those slots open to everything else
 - Optionally give different players different rules through their vanilla scoreboard team or vanilla entity tags (opt-in, off by default)
 - Hold **Tab** in any inventory screen to display slot indices — useful when setting up your config
 
@@ -64,6 +65,7 @@ Applies to the server. Controls all players unless `useClientRestriction` is ena
 | `useTeamAndTagRestrictions` | boolean | `false` | When `true`, `teamRestrictions` and `tagRestrictions` are read and can target individual players |
 | `restrictedSlots` | object | `{}` | Map of slot index → item ID, tag, or restriction entry |
 | `groups` | object | `{}` | Map of group name → list of entries a slot can be restricted to as a whole |
+| `bannedItems` | object | `{}` | Map of ban name → items that may only sit in certain slots |
 | `teamRestrictions` | object | `{}` | Map of vanilla scoreboard team name → restriction profile |
 | `tagRestrictions` | object | `{}` | Map of vanilla entity tag → restriction profile |
 
@@ -174,6 +176,43 @@ item when **any** entry in the group matches:
 datapack item tag such as `#restrictedinventory:handguns` is still the better tool and keeps working
 unchanged. Reach for a RestrictedInventory group when the members differ only by their data
 components, which an item tag cannot express.
+
+### Banned Items
+
+`bannedItems` works the other way around from `restrictedSlots`: a slot rule says what one slot
+accepts, a ban says where one item is allowed to sit. That is the only way to write a rule like
+"weapons only in the first three hotbar slots" — as slot rules it would mean listing every
+non-weapon item in the game for the other thirty-three slots.
+
+```json
+{
+  "bannedItems": {
+    "weapons": {
+      "entries": ["#minecraft:swords", "#minecraft:axes"],
+      "allowedSlots": "0-2"
+    }
+  }
+}
+```
+
+Swords and axes can now only be carried in slots 0–2, by hand, by shift-click, and on pickup. Those
+three slots are **not** reserved for them: every other item still goes there as normal.
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| `entries` | yes | What the ban covers — the same values a slot rule accepts, including `{"group": "..."}` |
+| `allowedSlots` | one of the two | The only slots a covered item may sit in |
+| `bannedSlots` | one of the two | Slots a covered item may not sit in |
+
+Notes:
+
+- At least one of `allowedSlots` and `bannedSlots` must be present. Both together apply both.
+- A slot set is a single index (`4`), a range (`"0-2"`), or a list of either (`["0-2", 9, "27-35"]`).
+- `"bannedSlots": "0-35"` keeps an item out of the inventory entirely, pickups included.
+- Bans and `restrictedSlots` are both checked and both have to pass.
+- The map key is a name of your choosing, used only to identify the ban in log warnings.
+- Bans cover the 36 main slots, apply to every player, and are not affected by
+  `useClientRestriction` or team and tag profiles.
 
 ### Team and Tag Restrictions
 
