@@ -16,6 +16,7 @@ every non-weapon item in the game for the other thirty-three slots. As a ban it 
 | 26.1.2 | 26.1.2.9 |
 | 26.2 | 26.2.0.9 |
 | 26.3 | 26.3.0.2 |
+| 26.4 | 26.4.0.0 |
 
 Older builds reject the `bannedItems` key and reset it to its default.
 :::

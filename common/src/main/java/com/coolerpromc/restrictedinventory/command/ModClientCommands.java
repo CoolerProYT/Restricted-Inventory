@@ -8,20 +8,20 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 
 public class ModClientCommands {
-    public static <T extends SharedSuggestionProvider> void register(CommandDispatcher<T> dispatcher){
-        dispatcher.register(LiteralArgumentBuilder.<T>literal(Constants.MODID).requires(ModClientCommands::canConfig)
-                .then(LiteralArgumentBuilder.<T>literal("config").requires(ModClientCommands::canConfig).executes(ModClientCommands::config)));
+    private static final PermissionProviderCheck<?> CAN_CONFIG =
+            new PermissionProviderCheck<>(new ConfigOrAdminCheck(() -> CommonConfig.clientCache.useClientRestriction()));
+
+    public static <T extends PermissionSetSupplier> void register(CommandDispatcher<T> dispatcher){
+        PermissionProviderCheck<T> canConfig = CAN_CONFIG.cast();
+        dispatcher.register(LiteralArgumentBuilder.<T>literal(Constants.MODID).requires(canConfig)
+                .then(LiteralArgumentBuilder.<T>literal("config").requires(canConfig).executes(ModClientCommands::config)));
     }
 
-    private static <T extends SharedSuggestionProvider> boolean canConfig(T commandSourceStack) {
-        return CommonConfig.clientCache.useClientRestriction() || Commands.hasPermission(Commands.LEVEL_ADMINS).test(commandSourceStack);
-    }
-
-    private static <T extends SharedSuggestionProvider> int config(CommandContext<T> context) {
+    private static <T extends PermissionSetSupplier> int config(CommandContext<T> context) {
         Minecraft.getInstance().schedule(() -> Minecraft.getInstance().gui.setScreen(new RestrictionConfigScreen()));
         return Command.SINGLE_SUCCESS;
     }

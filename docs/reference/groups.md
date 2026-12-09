@@ -15,6 +15,7 @@ Both exist for mods that hide many different items behind one item ID and tell t
 | 26.1.2 | 26.1.2.6 |
 | 26.2 | 26.2.0.6 |
 | 26.3 | 26.3.0.0 |
+| 26.4 | 26.4.0.0 |
 
 Older builds reject the `display` and `group` fields and reset the config entry to its default.
 :::

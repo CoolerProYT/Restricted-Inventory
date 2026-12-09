@@ -5,7 +5,7 @@ RestrictedInventory can restrict a slot to an exact item variant. This is useful
 | Minecraft | Variant system | Config field |
 | --- | --- | --- |
 | 1.20.1 | Item NBT | `tag` |
-| 1.21.1, 26.1.2, 26.2, 26.3 | Data components | `components` |
+| 1.21.1, 26.1.2, 26.2, 26.3, 26.4 | Data components | `components` |
 
 Some items that only make sense with a variant filter:
 

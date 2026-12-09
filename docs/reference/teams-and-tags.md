@@ -12,6 +12,7 @@ The feature is **opt-in and off by default**. Nothing changes until you turn it 
 | 26.1.2 | 26.1.2.7 |
 | 26.2 | 26.2.0.7 |
 | 26.3 | 26.3.0.0 |
+| 26.4 | 26.4.0.0 |
 
 Older builds ignore the `useTeamAndTagRestrictions`, `teamRestrictions`, and `tagRestrictions` fields and reset those config entries to their defaults.
 :::

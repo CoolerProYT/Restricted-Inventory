@@ -7,6 +7,7 @@ import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -27,7 +28,7 @@ public sealed interface Restriction permits ItemEntry, GroupEntry {
 
     Codec<Map<String, Restriction>> CONFIG_CODEC = Codec.unboundedMap(RestrictionCodecs.SLOT_INDEX, CODEC);
 
-    StreamCodec<ByteBuf, Restriction> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    StreamCodec<ByteBuf, Restriction> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     boolean matches(ItemStack stack, RegistryAccess registries);
 

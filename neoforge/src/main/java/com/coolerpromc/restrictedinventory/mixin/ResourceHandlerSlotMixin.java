@@ -1,6 +1,7 @@
 package com.coolerpromc.restrictedinventory.mixin;
 
 import com.coolerpromc.restrictedinventory.helper.ResourceHandlerSlotHelper;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -20,8 +21,8 @@ public abstract class ResourceHandlerSlotMixin extends StackCopySlot {
     @Final
     private ResourceHandler<ItemResource> handler;
 
-    public ResourceHandlerSlotMixin(int slot, int x, int y) {
-        super(slot, x, y);
+    public ResourceHandlerSlotMixin(int slot, int x, int y, Slot.Section section) {
+        super(slot, x, y, section);
     }
 
     @Inject(method = "mayPlace", at = @At("HEAD"), cancellable = true)

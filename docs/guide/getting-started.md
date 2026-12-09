@@ -13,8 +13,9 @@ Choose the RestrictedInventory release built for your exact Minecraft version an
 | **26.1.2** | 26.1.2.8 | 25+ | Fabric, NeoForge | 26.1.2.29+ |
 | **26.2** | 26.2.0.8 | 25+ | Fabric, NeoForge | 26.1.2.29+ |
 | **26.3** | 26.3.0.2 | 25+ | Fabric, NeoForge | 26.3.0.0+ |
+| **26.4** | 26.4.0.0 | 25+ | Fabric, NeoForge | 26.4.0.0+ |
 
-Fabric builds also require Fabric API. The minimum Fabric Loader versions are 0.16.10 for 1.20.1, 0.18.4 for 1.21.1, 0.18.6 for 26.1.2, 0.19.0 for 26.2, and 0.19.5 for 26.3. The Forge 1.20.1 build requires Forge 47.4.0 or newer; NeoForge minimums are 21.1.80, 26.1.2.75, 26.2.0.1-beta, and 26.3.0.1-beta for their matching branches.
+Fabric builds also require Fabric API. The minimum Fabric Loader versions are 0.16.10 for 1.20.1, 0.18.4 for 1.21.1, 0.18.6 for 26.1.2, 0.19.0 for 26.2, 0.19.5 for 26.3, and 0.20.1 for 26.4. The Forge 1.20.1 build requires Forge 47.4.0 or newer; NeoForge minimums are 21.1.80, 26.1.2.75, 26.2.0.1-beta, 26.3.0.1-beta, and 26.4.0.0-beta for their matching branches.
 
 ::: warning Match both version and loader
 Each Minecraft and loader combination has a different JAR. Minecraft 1.20.1 uses **Forge**; the newer non-Fabric builds use **NeoForge**.

@@ -6,6 +6,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +33,7 @@ public record RestrictionGroup(List<ItemEntry> entries, Optional<DisplayEntry> d
 
     public static final Codec<Map<String, RestrictionGroup>> CONFIG_CODEC = Codec.unboundedMap(Codec.STRING, CODEC);
 
-    public static final StreamCodec<ByteBuf, RestrictionGroup> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, RestrictionGroup> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     public RestrictionGroup(List<ItemEntry> entries) {
         this(entries, Optional.empty());

@@ -3,10 +3,10 @@ package com.coolerpromc.restrictedinventory.screen.widget;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -121,9 +121,9 @@ public class ScrollableItemListWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         renderTabs(graphics);
-        renderList(graphics, mouseX, mouseY);
+        renderList(graphics, graphics.mouseX(), graphics.mouseY());
     }
 
     private void renderTabs(GuiGraphicsExtractor graphics) {
@@ -164,10 +164,10 @@ public class ScrollableItemListWidget extends AbstractWidget {
 
             boolean hovered = i == hoveredIndex;
 
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, drawX, drawY, ITEM_SIZE, ITEM_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_SPRITE, drawX, drawY, ITEM_SIZE, ITEM_SIZE);
 
             if (hovered) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, drawX - 3, drawY - 3, 20, 20);
+                graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, drawX - 3, drawY - 3, 20, 20);
             }
 
             graphics.pose().pushMatrix();
@@ -177,7 +177,7 @@ public class ScrollableItemListWidget extends AbstractWidget {
             graphics.pose().popMatrix();
 
             if (hovered) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, drawX - 3, drawY - 3, 20, 20);
+                graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, drawX - 3, drawY - 3, 20, 20);
             }
         }
 
@@ -186,8 +186,8 @@ public class ScrollableItemListWidget extends AbstractWidget {
         int scrollbarX = getX() + this.width - SCROLLBAR_WIDTH;
         int thumbHeight = getScrollbarThumbHeight();
         int thumbY = getScrollbarThumbY();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_SPRITE, scrollbarX, getListY(), SCROLLBAR_WIDTH, getListHeight());
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, scrollbarX, thumbY, SCROLLBAR_WIDTH, thumbHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_BACKGROUND_SPRITE, scrollbarX, getListY(), SCROLLBAR_WIDTH, getListHeight());
+        graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_SPRITE, scrollbarX, thumbY, SCROLLBAR_WIDTH, thumbHeight);
 
         if (hoveredIndex >= 0) {
             var font = Minecraft.getInstance().font;

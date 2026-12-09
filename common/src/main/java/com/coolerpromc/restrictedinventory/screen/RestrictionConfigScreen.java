@@ -14,13 +14,13 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -257,16 +257,16 @@ public class RestrictionConfigScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, bgWidth, bgHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, bgWidth, bgHeight, 256, 256);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
-        this.extractRestrictionSlots(graphics, mouseX, mouseY);
-        this.extractTooltip(graphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        this.extractRestrictionSlots(graphics, graphics.mouseX(), graphics.mouseY());
+        this.extractTooltip(graphics, graphics.mouseX(), graphics.mouseY());
     }
 
     private void extractRestrictionSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY){
@@ -276,7 +276,7 @@ public class RestrictionConfigScreen extends Screen {
             RestrictionSlot slot = entry.getValue();
 
             if (slot.isHovering(mouseX, mouseY) && index != this.selectedSlot){
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, slot.x - 4, slot.y - 4, 24, 24);
+                graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, slot.x - 4, slot.y - 4, 24, 24);
             }
             if (index == this.selectedSlot) {
                 int fillX = slot.x;
@@ -291,7 +291,7 @@ public class RestrictionConfigScreen extends Screen {
                 graphics.fakeItem(stacks.get(itemIndex), slot.x, slot.y);
             }
             if (slot.isHovering(mouseX, mouseY) && index != this.selectedSlot){
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, slot.x - 4, slot.y - 4, 24, 24);
+                graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, slot.x - 4, slot.y - 4, 24, 24);
             }
         }
     }

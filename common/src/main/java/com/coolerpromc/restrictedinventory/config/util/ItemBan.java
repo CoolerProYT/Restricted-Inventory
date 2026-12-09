@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
@@ -14,10 +15,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * The mirror image of a restricted slot: instead of saying what one slot accepts, a ban says where a
- * matching item is allowed to sit. Slots a ban keeps the item out of stay open to every other item.
- */
 public record ItemBan(List<Restriction> entries, Optional<Set<Integer>> allowedSlots, Optional<Set<Integer>> bannedSlots) {
     public static final Codec<List<Restriction>> ENTRIES_CODEC = Restriction.CODEC.listOf().validate(
         entries -> entries.isEmpty() ? DataResult.error(() -> "An item ban must contain at least one entry") : DataResult.success(entries)
@@ -35,7 +32,7 @@ public record ItemBan(List<Restriction> entries, Optional<Set<Integer>> allowedS
 
     public static final Codec<Map<String, ItemBan>> CONFIG_CODEC = Codec.unboundedMap(Codec.STRING, CODEC);
 
-    public static final StreamCodec<ByteBuf, ItemBan> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, ItemBan> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     public boolean matches(ItemStack stack, RegistryAccess registries) {
         for (Restriction entry : entries) {
@@ -44,7 +41,6 @@ public record ItemBan(List<Restriction> entries, Optional<Set<Integer>> allowedS
         return false;
     }
 
-    /** Whether this ban leaves the slot open to the items it covers. Slots it does not cover are never its business. */
     public boolean allows(int slot) {
         if (allowedSlots.isPresent() && !allowedSlots.get().contains(slot)) return false;
 

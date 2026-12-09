@@ -5,15 +5,14 @@ import com.coolerpromc.restrictedinventory.config.CommonConfig;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 
 public class ModCommands {
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher){
-        dispatcher.register(Commands.literal(Constants.MODID).requires(ModCommands::canConfig)
-                .then(Commands.literal("config").requires(ModCommands::canConfig).executes(_ -> 1)));
-    }
+    private static final PermissionProviderCheck<CommandSourceStack> CAN_CONFIG =
+            new PermissionProviderCheck<>(new ConfigOrAdminCheck(CommonConfig::useClientRestriction));
 
-    private static <T extends SharedSuggestionProvider> boolean canConfig(T commandSourceStack) {
-        return CommonConfig.useClientRestriction() || Commands.hasPermission(Commands.LEVEL_ADMINS).test(commandSourceStack);
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher){
+        dispatcher.register(Commands.literal(Constants.MODID).requires(CAN_CONFIG)
+                .then(Commands.literal("config").requires(CAN_CONFIG).executes(_ -> 1)));
     }
 }
